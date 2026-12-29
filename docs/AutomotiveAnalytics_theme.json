@@ -1,0 +1,223 @@
+{
+  "name": "AutomotiveAnalytics",
+  "dataColors": [
+    "#1F6FB2",
+    "#E07A1F",
+    "#2A9D8F",
+    "#F2B134",
+    "#64748B",
+    "#7A5195",
+    "#C0392B",
+    "#8FB8DE"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1E293B",
+  "tableAccent": "#1F6FB2",
+  "good": "#15803D",
+  "neutral": "#F2B134",
+  "bad": "#B91C1C",
+  "maximum": "#1F6FB2",
+  "center": "#BFD9EF",
+  "minimum": "#EAF2FA",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 9,
+      "color": "#1E293B"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#12263A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 20,
+      "color": "#12263A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 10,
+      "color": "#12263A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#DCE3EB"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontSize": 11,
+            "fontColor": {
+              "solid": {
+                "color": "#12263A"
+              }
+            },
+            "fontFamily": "Segoe UI Semibold",
+            "titleWrap": false
+          }
+        ]
+      }
+    },
+    "barChart": {
+      "*": {
+        "padding": [
+          {
+            "left": 12,
+            "top": 8,
+            "right": 12,
+            "bottom": 8
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceAboveSubtitle": 0,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveDivider": 4,
+            "verticalSpacing": 2
+          }
+        ]
+      }
+    },
+    "columnChart": {
+      "*": {
+        "padding": [
+          {
+            "left": 12,
+            "top": 8,
+            "right": 12,
+            "bottom": 8
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceAboveSubtitle": 0,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveDivider": 4,
+            "verticalSpacing": 2
+          }
+        ]
+      }
+    },
+    "lineClusteredColumnComboChart": {
+      "*": {
+        "padding": [
+          {
+            "left": 12,
+            "top": 8,
+            "right": 12,
+            "bottom": 8
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceAboveSubtitle": 0,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveDivider": 4,
+            "verticalSpacing": 2
+          }
+        ]
+      }
+    },
+    "donutChart": {
+      "*": {
+        "centerValue": [
+          {
+            "show": false
+          }
+        ],
+        "padding": [
+          {
+            "left": 12,
+            "top": 8,
+            "right": 12,
+            "bottom": 8
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceAboveSubtitle": 0,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveDivider": 4,
+            "verticalSpacing": 2
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "actionButtonSection": [
+          {
+            "show": false
+          }
+        ],
+        "padding": [
+          {
+            "left": 12,
+            "top": 8,
+            "right": 12,
+            "bottom": 8
+          }
+        ],
+        "spacing": [
+          {
+            "customizeSpacing": true,
+            "spaceAboveSubtitle": 0,
+            "spaceBelowSubTitle": 6,
+            "spaceAbovePlotArea": 4,
+            "spaceAboveDivider": 4,
+            "verticalSpacing": 2
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#F1F4F8"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

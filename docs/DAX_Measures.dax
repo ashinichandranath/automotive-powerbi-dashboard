@@ -1,0 +1,221 @@
+// Measures in the _Measures table of the finished dashboard.
+// Amounts exclude VAT unless the name or note says otherwise.
+// The report file already contains all of them. Nothing needs to be pasted.
+
+// ===== 1 Revenue =====
+
+// Billed amount including VAT per invoice. Format: #,0.00
+[Average Invoice Value] =
+DIVIDE ( [Total Billed Inc VAT], [Total Invoices] )
+
+// Revenue excluding VAT per repair order. Format: #,0.00
+[Average Repair Value] =
+DIVIDE ( [Total Revenue], [Total Repair Orders] )
+
+// Share of revenue across the selected work types. Use with Repair Orders[Work Type] only. Format: 0.00%;-0.00%;0.00%
+[Revenue Contribution %] =
+DIVIDE (
+            [Total Revenue],
+            CALCULATE (
+                [Total Revenue],
+                ALLSELECTED ( 'Repair Orders'[Work Type] )
+            )
+        )
+
+// Invoice value including VAT, rounded per invoice. Format: #,0.00
+[Total Billed Inc VAT] =
+SUMX (
+            'Invoices',
+            ROUND (
+                CALCULATE ( [Total Revenue] ) * ( 1 + 'Invoices'[VAT Rate] ),
+                2
+            )
+        )
+
+// Sum of labour charges, excluding VAT. Format: #,0.00
+[Total Labour Revenue] =
+SUM ( 'Repair Orders'[Labour Charge] )
+
+// Sum of part line totals, excluding VAT. Format: #,0.00
+[Total Parts Revenue] =
+SUM ( 'Order Parts'[Line Total] )
+
+// Labour plus parts revenue, excluding VAT. Format: #,0.00
+[Total Revenue] =
+[Total Labour Revenue] + [Total Parts Revenue]
+
+// VAT charged on all invoices. Format: #,0.00
+[Total VAT Amount] =
+[Total Billed Inc VAT] - [Total Revenue]
+
+// ===== 2 Workshop =====
+
+// Average labour hours per repair order. Format: #,0.00
+[Average Labour Hours] =
+AVERAGE ( 'Repair Orders'[Labour Hours] )
+
+// Average days from opened to closed. Format: #,0.00
+[Average Repair Duration] =
+AVERAGE ( 'Repair Orders'[Repair Duration Days] )
+
+// Labour revenue divided by labour hours. Format: #,0.00
+[Labour Revenue per Hour] =
+DIVIDE ( [Total Labour Revenue], [Total Labour Hours] )
+
+// Sum of recorded labour hours. Format: #,0.00
+[Total Labour Hours] =
+SUM ( 'Repair Orders'[Labour Hours] )
+
+// Distinct repair orders, by opened date. Format: #,0
+[Total Repair Orders] =
+DISTINCTCOUNT ( 'Repair Orders'[Repair Order ID] )
+
+// ===== 3 Parts =====
+
+// Repair orders with at least one part line. Format: #,0
+[Orders With Parts] =
+DISTINCTCOUNT ( 'Order Parts'[Repair Order ID] )
+
+// Share of repair orders that used at least one part. Format: 0.00%;-0.00%;0.00%
+[Parts Attach Rate %] =
+DIVIDE ( [Orders With Parts], [Total Repair Orders] )
+
+// Units of parts used. Format: #,0
+[Total Parts Quantity] =
+SUM ( 'Order Parts'[Quantity] )
+
+// ===== 4 Billing =====
+
+// Average days from issue to payment, paid invoices only. Format: 0.0
+[Average Days to Payment] =
+AVERAGEX (
+    FILTER ( 'Invoices', NOT ISBLANK ( 'Invoices'[Paid Date] ) ),
+    DATEDIFF ( 'Invoices'[Issued Date], 'Invoices'[Paid Date], DAY )
+)
+
+// Paid amount divided by billed amount, both including VAT. Format: 0.00%;-0.00%;0.00%
+[Collection Rate %] =
+DIVIDE ( [Paid Amount Inc VAT], [Total Billed Inc VAT] )
+
+// Days an open invoice has been unpaid, measured to the latest invoice date in the dataset. Format: #,0
+[Days Outstanding] =
+VAR AsOfDate =
+    CALCULATE ( MAX ( 'Invoices'[Issued Date] ), REMOVEFILTERS () )
+RETURN
+    IF ( HASONEVALUE ( 'Invoices'[Invoice ID] ), MAXX (
+        FILTER ( 'Invoices', 'Invoices'[Invoice Status] = "Open" ),
+        DATEDIFF ( 'Invoices'[Issued Date], AsOfDate, DAY )
+    ) )
+
+// Invoices with status Open. Format: #,0
+[Open Invoices] =
+CALCULATE (
+            [Total Invoices],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Open" )
+        )
+
+// Amount customers still owe, including VAT. Format: #,0.00
+[Outstanding Payments] =
+CALCULATE (
+            [Total Billed Inc VAT],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Open" )
+        )
+
+// Revenue excluding VAT on open invoices. Format: #,0.00
+[Outstanding Payments Ex VAT] =
+CALCULATE (
+            [Total Revenue],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Open" )
+        )
+
+// Billed amount including VAT on paid invoices. Format: #,0.00
+[Paid Amount Inc VAT] =
+CALCULATE (
+            [Total Billed Inc VAT],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Paid" )
+        )
+
+// Invoices with status Paid. Format: #,0
+[Paid Invoices] =
+CALCULATE (
+            [Total Invoices],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Paid" )
+        )
+
+// Revenue excluding VAT on paid invoices. Format: #,0.00
+[Paid Revenue] =
+CALCULATE (
+            [Total Revenue],
+            KEEPFILTERS ( 'Invoices'[Invoice Status] = "Paid" )
+        )
+
+// Distinct invoices. Format: #,0
+[Total Invoices] =
+DISTINCTCOUNT ( 'Invoices'[Invoice ID] )
+
+// ===== 5 Customers =====
+
+// Customers with at least one repair order in the selection. Format: #,0
+[Active Customers] =
+COALESCE (
+            COUNTROWS (
+                FILTER (
+                    VALUES ( 'Customers'[Customer ID] ),
+                    CALCULATE ( [Total Repair Orders] ) > 0
+                )
+            ),
+            0
+        )
+
+// Repeat customers divided by active customers. Format: 0.00%;-0.00%;0.00%
+[Repeat Customer %] =
+DIVIDE ( [Repeat Customers], [Active Customers] )
+
+// Customers with more than one repair order in the selection. Format: #,0
+[Repeat Customers] =
+COALESCE (
+            COUNTROWS (
+                FILTER (
+                    VALUES ( 'Customers'[Customer ID] ),
+                    CALCULATE ( [Total Repair Orders] ) > 1
+                )
+            ),
+            0
+        )
+
+// Customers with exactly one repair order in the selection. Format: #,0
+[Single Visit Customers] =
+[Active Customers] - [Repeat Customers]
+
+// ===== 6 Time =====
+
+// Change against the previous calendar month. Blank if that month has no orders. Format: 0.00%;-0.00%;0.00%
+[MoM Revenue Growth %] =
+VAR CurrentRevenue = [Total Revenue]
+        VAR PreviousRevenue = [Previous Month Revenue]
+        RETURN
+            IF (
+                NOT ISBLANK ( CurrentRevenue )
+                    && NOT ISBLANK ( PreviousRevenue ),
+                DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+            )
+
+// Revenue of the previous calendar month. Blank unless one month is in context. Format: #,0.00
+[Previous Month Revenue] =
+IF (
+            HASONEVALUE ( 'Calendar'[Year Month Sort] ),
+            CALCULATE (
+                [Total Revenue],
+                PREVIOUSMONTH ( 'Calendar'[Date] )
+            )
+        )
+
+// ===== 9 Formatting =====
+
+// Colour for conditional formatting.
+[Days Outstanding Colour] =
+SWITCH ( TRUE (), [Days Outstanding] > 365, "#FECACA", [Days Outstanding] > 90, "#FDE68A", "#FFFFFF" )
+
+// Colour for conditional formatting.
+[MoM Colour] =
+SWITCH ( TRUE (), ISBLANK ( [MoM Revenue Growth %] ), "#64748B", [MoM Revenue Growth %] >= 0, "#15803D", "#B91C1C" )
